@@ -1,0 +1,64 @@
+# Shell MCP Server 配置文件示例
+# 使用方法：复制为 configs/config.yaml 并按实际环境修改敏感密钥与数据库信息。
+# 也可通过环境变量 CONFIG_PATH 指定配置文件路径，或使用 SHELL_MCP_ 前缀环境变量覆盖关键项。
+
+server:
+  host: "0.0.0.0"
+  port: 8080
+  mode: "release" # debug, release, test
+  # 对外暴露的公网根地址（可选，用于生成 MCP 客户端接入配置）
+  public_base_url: ""
+
+security:
+  # ⚠️ 生产环境必须修改为随机生成的强密钥（至少 32 字节）！
+  # 注意：修改 master_key 会导致已加密的 SSH 密码/私钥失效，修改 jwt_secret 会使已签发会话失效。
+  master_key: "change-this-master-key-in-production-32bytes"
+  jwt_secret: "change-this-jwt-secret-in-production-32bytes"
+  jwt_expire_hours: 12
+
+# PostgreSQL 管理数据库（存储账号、RBAC权限、目标主机加密凭据、访问密钥与审计日志）
+database:
+  host: "127.0.0.1"
+  port: 5432
+  database: "shell_mcp_server"
+  username: "shell_mcp"
+  # ⚠️ 生产环境必须修改数据库密码！
+  password: "change-this-db-password"
+  sslmode: "disable" # disable, require, verify-full
+  timezone: "Asia/Shanghai"
+  max_idle_conns: 10
+  max_open_conns: 50
+  conn_max_lifetime_minutes: 60
+
+# MCP 服务配置（供 Cursor / Trae / Claude Code / 自定义 AI Agent 接入）
+mcp:
+  enabled: true
+  # 允许的跨域 Origin 列表；为空时允许无 Origin 请求及同源请求
+  allowed_origins: []
+  max_body_bytes: 1048576 # 1MB
+  sse_keepalive_seconds: 15
+
+# SSH 远程执行策略与连接池配置
+ssh:
+  connect_timeout_seconds: 10
+  default_exec_timeout_seconds: 30
+  max_exec_timeout_seconds: 300
+  max_output_bytes: 65536 # 单路 stdout/stderr 最大捕获字节数（默认 64KB）
+  pool_idle_seconds: 120 # SSH 空闲连接在池中的保留时间（秒）
+  strict_host_key_checking: false # 是否严格校验目标机 SSH HostKey 指纹（建议生产开启并录入指纹）
+
+# 日志配置
+log:
+  level: "info" # debug, info, warn, error
+  output_path: "logs/app.log"
+  audit_to_database: true
+  audit_to_file: false
+
+# 可选：内置 AI / LLM 配置（用于后台命令风险辅助分析、运维摘要，按需启用）
+ai:
+  enabled: false
+  provider: "openai" # openai, deepseek, anthropic, custom
+  base_url: "https://api.openai.com/v1"
+  api_key: ""
+  model: "gpt-4o-mini"
+  timeout_seconds: 30

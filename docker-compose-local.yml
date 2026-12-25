@@ -1,0 +1,58 @@
+name: shell-mcp-server-local
+
+services:
+  postgres:
+    image: docker.m.daocloud.io/library/postgres:16-alpine
+    container_name: shell-mcp-postgres-local
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      POSTGRES_DB: shell_mcp_server
+      POSTGRES_USER: shell_mcp
+      POSTGRES_PASSWORD: shell_mcp_local_dev_pwd
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - local_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shell_mcp -d shell_mcp_server"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: DockerfileLocal
+    image: shell_mcp_server:local
+    container_name: shell-mcp-server-local
+    restart: unless-stopped
+    ports:
+      - "${SHELL_MCP_PORT:-8080}:8080"
+    environment:
+      TZ: Asia/Shanghai
+      SHELL_MCP_DATABASE_HOST: postgres
+      SHELL_MCP_DATABASE_PORT: "5432"
+      SHELL_MCP_DATABASE_DATABASE: shell_mcp_server
+      SHELL_MCP_DATABASE_USERNAME: shell_mcp
+      SHELL_MCP_DATABASE_PASSWORD: shell_mcp_local_dev_pwd
+    volumes:
+      - ./configs/config.yaml:/app/configs/config.yaml:ro
+      - ./logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  local_pgdata:

@@ -1,34 +1,54 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
 # Binaries for programs and plugins
 *.exe
 *.exe~
 *.dll
 *.so
 *.dylib
+shell_mcp_server
+/server
+dist/
 
 # Test binary, built with `go test -c`
 *.test
 
-# Code coverage profiles and other test artifacts
+# Output of the go coverage tool
 *.out
 coverage.html
-coverage.txt
-coverage.xml
-*.coverprofile
-profile.cov
 
-# Dependency directories (remove the comment below to include it)
-# vendor/
+# Dependency directories
+vendor/
 
 # Go workspace file
 go.work
-go.work.sum
 
-# env file
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs and runtime data
+logs/
+*.log
+data/
+
+# Local config files with sensitive data (never commit real secrets!)
+configs/config.yaml
+configs/config.local.yaml
 .env
+.env.local
 
-# Editor/IDE
-# .idea/
-# .vscode/
+# Project documentation is source and must be versioned.
+# Keep generated/private files out with explicit patterns instead of ignoring doc/.
+# Operational scripts in script/ and deploy/ are versioned source files.
+
+# Frontend build outputs and dependencies
+web/node_modules/
+web/dist/
+
+# Temporary and AI local directories
+tmp/
+.dbg/
+.mimocode/
+.codebuddy/

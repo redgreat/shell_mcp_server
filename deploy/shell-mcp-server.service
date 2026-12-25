@@ -1,0 +1,23 @@
+[Unit]
+Description=Shell MCP Server (Linux SSH/Shell Unified MCP Management Server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/shell-mcp-server
+ExecStart=/opt/shell-mcp-server/shell_mcp_server
+Restart=always
+RestartSec=5
+LimitNOFILE=65535
+Environment=TZ=Asia/Shanghai
+Environment=CONFIG_PATH=/opt/shell-mcp-server/configs/config.yaml
+
+# 基础安全加固：禁止提权、仅允许写入日志与数据目录
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/shell-mcp-server/logs /opt/shell-mcp-server/data
+
+[Install]
+WantedBy=multi-user.target

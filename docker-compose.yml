@@ -1,0 +1,59 @@
+name: shell-mcp-server
+
+services:
+  app:
+    image: ${SHELL_MCP_IMAGE:-ghcr.io/redgreat/shell_mcp_server:latest}
+    container_name: shell-mcp-server
+    hostname: shell-mcp-server
+    restart: unless-stopped
+    ports:
+      - "${SHELL_MCP_PORT:-8080}:8080"
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - ./configs/config.yaml:/app/configs/config.yaml:ro
+      - ./logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # 可选内置 PostgreSQL（若使用外部已有 PG，直接不启用 profile 即可）
+  postgres:
+    profiles: ["with-db"]
+    image: postgres:16-alpine
+    container_name: shell-mcp-postgres
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      POSTGRES_DB: ${POSTGRES_DB:-shell_mcp_server}
+      POSTGRES_USER: ${POSTGRES_USER:-shell_mcp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-this-strong-db-password}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - shell_mcp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shell_mcp} -d ${POSTGRES_DB:-shell_mcp_server}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  shell_mcp_pgdata:
