@@ -16,7 +16,22 @@ security:
   jwt_secret: "change-this-jwt-secret-in-production-32bytes"
   jwt_expire_hours: 12
 
-# PostgreSQL 管理数据库（存储账号、RBAC权限、目标主机加密凭据、访问密钥与审计日志）
+# =============================================================================
+# PostgreSQL 管理数据库（存储账号、RBAC 权限、目标主机加密凭据、访问密钥与审计日志）
+#
+# 本服务不内置数据库，需自行准备一个 PostgreSQL 14+ 实例，然后在此处填写连接信息。
+#
+# 建库步骤（用拥有 CREATEDB 权限的账号执行，例如 postgres 超级用户）：
+#   CREATE USER shell_mcp WITH PASSWORD 'your-strong-password';
+#   CREATE DATABASE shell_mcp_server OWNER shell_mcp ENCODING 'UTF8' TEMPLATE template0;
+#
+# 表结构无需手工执行：服务启动时会自动迁移建表并初始化默认角色/权限/管理员。
+# 也可选手工执行 sql/init.sql 作为基线（两者幂等，任选其一即可）。
+#
+# 容器部署提示：
+#   - 数据库在宿主机上  -> host 填 host.docker.internal（compose 已配置 host-gateway）
+#   - 数据库在其它主机   -> host 直接填其 IP 或域名
+# =============================================================================
 database:
   host: "127.0.0.1"
   port: 5432

@@ -1,25 +1,8 @@
 name: shell-mcp-server-local
 
+# 说明：本文件只构建并运行 shell_mcp_server 应用本身，不内置 PostgreSQL。
+# 数据库需自行准备（任意可达的 PostgreSQL 14+），连接信息在 configs/config.yaml 的 database 段配置。
 services:
-  postgres:
-    image: docker.m.daocloud.io/library/postgres:16-alpine
-    container_name: shell-mcp-postgres-local
-    restart: unless-stopped
-    environment:
-      TZ: Asia/Shanghai
-      POSTGRES_DB: shell_mcp_server
-      POSTGRES_USER: shell_mcp
-      POSTGRES_PASSWORD: shell_mcp_local_dev_pwd
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      - local_pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U shell_mcp -d shell_mcp_server"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   app:
     build:
       context: .
@@ -31,17 +14,13 @@ services:
       - "${SHELL_MCP_PORT:-8080}:8080"
     environment:
       TZ: Asia/Shanghai
-      SHELL_MCP_DATABASE_HOST: postgres
-      SHELL_MCP_DATABASE_PORT: "5432"
-      SHELL_MCP_DATABASE_DATABASE: shell_mcp_server
-      SHELL_MCP_DATABASE_USERNAME: shell_mcp
-      SHELL_MCP_DATABASE_PASSWORD: shell_mcp_local_dev_pwd
     volumes:
       - ./configs/config.yaml:/app/configs/config.yaml:ro
       - ./logs:/app/logs
-    depends_on:
-      postgres:
-        condition: service_healthy
+    # 容器内访问宿主机上的 PostgreSQL 时使用 host.docker.internal，
+    # 此时 config.yaml 中 database.host 填 host.docker.internal。
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
       interval: 30s
@@ -53,6 +32,3 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-
-volumes:
-  local_pgdata:

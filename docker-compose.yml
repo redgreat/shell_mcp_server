@@ -1,5 +1,7 @@
 name: shell-mcp-server
 
+# 说明：本文件只运行 shell_mcp_server 应用本身，不内置 PostgreSQL。
+# 数据库需自行准备（任意可达的 PostgreSQL 14+），连接信息在 configs/config.yaml 的 database 段配置。
 services:
   app:
     image: ${SHELL_MCP_IMAGE:-ghcr.io/redgreat/shell_mcp_server:latest}
@@ -13,10 +15,11 @@ services:
     volumes:
       - ./configs/config.yaml:/app/configs/config.yaml:ro
       - ./logs:/app/logs
-    depends_on:
-      postgres:
-        condition: service_healthy
-        required: false
+    # 当 PostgreSQL 跑在宿主机（或宿主机上的其它容器映射端口）时，
+    # 容器内可用 host.docker.internal 访问宿主机网络；此时 config.yaml 中 database.host 填 host.docker.internal。
+    # 若数据库在独立内网主机上，直接填其 IP/域名即可，本项可保留（无副作用）。
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
       interval: 30s
@@ -28,32 +31,3 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-
-  # 可选内置 PostgreSQL（若使用外部已有 PG，直接不启用 profile 即可）
-  postgres:
-    profiles: ["with-db"]
-    image: postgres:16-alpine
-    container_name: shell-mcp-postgres
-    restart: unless-stopped
-    environment:
-      TZ: Asia/Shanghai
-      POSTGRES_DB: ${POSTGRES_DB:-shell_mcp_server}
-      POSTGRES_USER: ${POSTGRES_USER:-shell_mcp}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-this-strong-db-password}
-    ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
-    volumes:
-      - shell_mcp_pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shell_mcp} -d ${POSTGRES_DB:-shell_mcp_server}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-volumes:
-  shell_mcp_pgdata:

@@ -53,7 +53,7 @@ tidy: ## 整理 Go 依赖
 docker-build: ## 构建生产 Docker 镜像
 	docker build --build-arg VERSION=$(VERSION) -t $(APP_NAME):$(VERSION) .
 
-docker-up: ## 使用本地 Compose 构建并启动应用与 PostgreSQL
+docker-up: ## 使用本地 Compose 构建并启动应用（需先在 configs/config.yaml 配好外部 PostgreSQL）
 	docker compose -f docker-compose-local.yml up -d --build --remove-orphans
 
 docker-down: ## 停止本地 Compose 服务

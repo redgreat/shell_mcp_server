@@ -135,28 +135,53 @@ sudo journalctl -u shell-mcp-server -f
 - `Dockerfile`：使用官方基础镜像（`node:22-alpine`、`golang:1.23-alpine`、`alpine:3.22`），供 CI/CD 与海外网络环境使用。
 - `DockerfileLocal`：使用国内镜像源（DaoCloud 镜像代理、npmmirror、goproxy.cn、阿里云 apk 源），适合国内本地快速构建。
 
-### 3.2 本地一键启动（含本地 PostgreSQL 16）
+### 3.2 本地一键启动
 
 ```bash
-# 确保 configs/config.yaml 已存在
+# 确保 configs/config.yaml 已存在且 database 段指向一个可用的 PostgreSQL
 bash script/dockerbuild.sh
 # Windows PowerShell: .\script\dockerbuild.ps1
 ```
 
-`docker-compose-local.yml` 会自动拉起 `postgres:16-alpine` 与基于 `DockerfileLocal` 构建的 `shell_mcp_server:local`。
+`docker-compose-local.yml` 只构建并运行基于 `DockerfileLocal` 的 `shell_mcp_server:local` 应用容器，**不内置 PostgreSQL**（见 3.4）。
 
 ### 3.3 生产服务器部署与更新
 
-1. 在服务器准备 `configs/config.yaml` 与 `.env`（可参考 `.env.deploy.example` 配置镜像地址和端口）。
-2. 若复用外部已有 PostgreSQL：
+1. 在服务器准备 `configs/config.yaml`（`database` 段指向你的 PostgreSQL）与 `.env`（可参考 `.env.deploy.example` 配置镜像地址和端口）。
+2. 执行部署：
    ```bash
    bash script/redeploy.sh deploy
    ```
-3. 若希望在 Compose 内一并运行 PostgreSQL 16：
-   ```bash
-   bash script/redeploy.sh deploy-with-db
-   ```
-4. 常用运维命令：`bash script/redeploy.sh [deploy|deploy-with-db|down|logs|status]`。
+3. 常用运维命令：`bash script/redeploy.sh [deploy|down|logs|status]`。
+
+### 3.4 数据库准备（需自行创建）
+
+Compose 文件不包含数据库服务，请自行准备一个 **PostgreSQL 14+** 实例，然后：
+
+**1）创建数据库与专用账号**（用具备 CREATEDB 权限的账号执行，如 `postgres` 超级用户）：
+
+```sql
+CREATE USER shell_mcp WITH PASSWORD 'your-strong-password';
+CREATE DATABASE shell_mcp_server OWNER shell_mcp ENCODING 'UTF8' TEMPLATE template0;
+```
+
+**2）修改连接配置**：编辑 `configs/config.yaml` 的 `database` 段：
+
+```yaml
+database:
+  host: "127.0.0.1"          # 容器部署且 PG 在宿主机时填 host.docker.internal
+  port: 5432
+  database: "shell_mcp_server"
+  username: "shell_mcp"
+  password: "your-strong-password"
+  sslmode: "disable"          # disable / require / verify-full
+  timezone: "Asia/Shanghai"
+```
+
+**3）表结构无需手工创建**：服务启动时会自动迁移建表并初始化默认角色、权限点、管理员（`admin / admin123`）与安全规则。
+也可选手工执行 `sql/init.sql` 作为基线（两者幂等，任选其一）。
+
+> `configs/config.yaml` 是唯一数据库连接来源；`.env` 只用于镜像地址与端口等部署变量。
 
 ---
 

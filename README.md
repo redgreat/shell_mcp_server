@@ -70,10 +70,22 @@ go run ./cmd/devserver
 
 ### 1. 准备 PostgreSQL 与配置文件
 
+本服务**不内置数据库**，需自行准备一个 PostgreSQL 14+ 实例（Compose 文件同样不包含数据库服务）。
+
+```sql
+-- 用具备 CREATEDB 权限的账号执行（如 postgres 超级用户）
+CREATE USER shell_mcp WITH PASSWORD 'your-strong-password';
+CREATE DATABASE shell_mcp_server OWNER shell_mcp ENCODING 'UTF8' TEMPLATE template0;
+```
+
 ```bash
 cp configs/config.yaml.sample configs/config.yaml
-# 修改 configs/config.yaml 中的 database 连接信息、security.master_key 与 security.jwt_secret
+# 修改 configs/config.yaml 的 database 段（host/port/database/username/password）
+# 以及 security.master_key 与 security.jwt_secret
 ```
+
+> 表结构无需手工创建：服务启动会自动迁移建表并初始化默认角色、权限点、管理员与安全规则（也可选手工执行 `sql/init.sql`，两者幂等）。
+> 容器部署且 PostgreSQL 跑在宿主机时，`database.host` 填 `host.docker.internal`。详见 [doc/PACKAGING_RELEASE.md](doc/PACKAGING_RELEASE.md) 第 3.4 节。
 
 ### 2. 构建前端并启动后端
 
