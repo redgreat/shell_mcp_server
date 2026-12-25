@@ -9,9 +9,39 @@
 ### 1.1 前置条件
 - Go 1.22 或更高版本
 - Node.js 20+ / 22+（含 npm）
-- 可访问的 PostgreSQL 14+ 数据库
+- 可访问的 PostgreSQL 14+ 数据库（**仅「外部数据库模式」需要**，见 1.3）
 
-### 1.2 初始化配置文件
+### 1.2 零依赖本地开发模式（无需 Docker 与外部数据库）
+
+`cmd/devserver` 会在启动时自动拉起一个**嵌入式 PostgreSQL**（真实 PostgreSQL 二进制子进程，非 Docker 镜像），并自动执行建表、RBAC 与默认管理员初始化，适合本地快速联调：
+
+```bash
+# Linux / macOS
+bash script/dev.sh
+
+# Windows PowerShell
+.\script\dev.ps1
+
+# 或直接
+go run ./cmd/devserver
+```
+
+行为说明：
+
+| 项 | 说明 |
+|---|---|
+| 管理台地址 | `http://127.0.0.1:8080`（可用 `DEV_HTTP_PORT` 覆盖） |
+| 数据库 | 嵌入式 PostgreSQL 16，监听 `127.0.0.1:55432`（可用 `DEV_PG_PORT` 覆盖） |
+| 数据目录 | `data/dev-pg/`（已加入 `.gitignore`，首次启动自动 initdb，之后复用） |
+| 二进制缓存 | 首次运行从 Maven 下载约 22MB 的 PostgreSQL 二进制并缓存；可用 `DEV_PG_MIRROR` 更换下载源（默认阿里云镜像） |
+| 默认账号 | `admin / admin123` |
+| 停止方式 | `Ctrl+C` 会同时优雅停止服务与嵌入式数据库进程 |
+
+> **安全提醒**：该模式使用固定的开发用 `master_key` / `jwt_secret`，且监听回环地址，**仅用于本地开发调试，严禁用于生产环境**。生产部署请使用 `cmd/server` + 独立 PostgreSQL（见第 2、3 节）。
+
+### 1.3 外部数据库模式（贴近生产）
+
+### 1.3.1 初始化配置文件
 
 ```bash
 # Linux / macOS
@@ -23,7 +53,7 @@ Copy-Item configs\config.yaml.sample configs\config.yaml
 
 按需修改 `configs/config.yaml` 中的 `database.*`、`security.master_key` 与 `security.jwt_secret`。
 
-### 1.3 一体化启动（构建前端并由 Go 同源托管）
+### 1.3.2 一体化启动（构建前端并由 Go 同源托管）
 
 ```bash
 # Linux / macOS
@@ -41,7 +71,7 @@ bash script/test-api.sh http://127.0.0.1:8080
 
 ### 1.4 前后端分离热更新开发
 
-1. 终端一启动 Go 后端：`go run ./cmd/server`（监听 `127.0.0.1:8080`）
+1. 终端一启动 Go 后端：`go run ./cmd/server`（或本地开发模式 `go run ./cmd/devserver`，监听 `127.0.0.1:8080`）
 2. 终端二启动 Vite 开发服务器：`cd web && npm run dev`（监听 `http://127.0.0.1:5173`，自动代理 `/api`、`/mcp`、`/health` 到 `127.0.0.1:8080`）
 
 ---

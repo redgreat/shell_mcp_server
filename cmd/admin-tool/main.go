@@ -17,8 +17,9 @@ import (
 
 // admin-tool 运维命令行小工具，支持在管理机终端重置管理员密码或初始化数据库。
 // 用法：
-//   go run ./cmd/admin-tool init-db
-//   go run ./cmd/admin-tool reset-password admin <新密码>
+//
+//	go run ./cmd/admin-tool init-db
+//	go run ./cmd/admin-tool reset-password admin <新密码>
 func main() {
 	if len(os.Args) < 2 {
 		fmt.Println("用法: admin-tool <init-db | reset-password <username> <new-password>>")

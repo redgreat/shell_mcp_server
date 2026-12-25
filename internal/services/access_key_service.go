@@ -19,12 +19,12 @@ func NewAccessKeyService(db *gorm.DB) *AccessKeyService {
 }
 
 type CreateAccessKeyInput struct {
-	Name             string   `json:"name" binding:"required"`
-	UserID           *uint    `json:"user_id"`
-	Description      string   `json:"description"`
-	RiskCheckEnabled *bool    `json:"risk_check_enabled"`
+	Name             string     `json:"name" binding:"required"`
+	UserID           *uint      `json:"user_id"`
+	Description      string     `json:"description"`
+	RiskCheckEnabled *bool      `json:"risk_check_enabled"`
 	ExpiresAt        *time.Time `json:"expires_at"`
-	CollaboratorIDs  []uint   `json:"collaborator_ids"`
+	CollaboratorIDs  []uint     `json:"collaborator_ids"`
 }
 
 type CreatedAccessKeyResult struct {

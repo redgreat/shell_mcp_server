@@ -12,16 +12,16 @@ import (
 
 // AppContext 统一依赖注入容器，由 main.go 装配后供各资源 Handler 共享。
 type AppContext struct {
-	AuthSvc    *services.AuthService
-	UserSvc    *services.UserService
-	RBACSvc    *services.RBACService
-	HostSvc    *services.HostService
-	KeySvc     *services.AccessKeyService
-	PermSvc    *services.PermissionService
-	AuditSvc   *services.AuditService
-	ExecSvc    *services.SSHExecService
+	AuthSvc     *services.AuthService
+	UserSvc     *services.UserService
+	RBACSvc     *services.RBACService
+	HostSvc     *services.HostService
+	KeySvc      *services.AccessKeyService
+	PermSvc     *services.PermissionService
+	AuditSvc    *services.AuditService
+	ExecSvc     *services.SSHExecService
 	AIConfigSvc *services.AIConfigService
-	SSHPool    *sshclient.Pool
+	SSHPool     *sshclient.Pool
 }
 
 func parsePageParams(c *gin.Context) (int, int) {

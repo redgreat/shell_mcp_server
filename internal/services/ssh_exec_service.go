@@ -31,12 +31,12 @@ func NewSSHExecService(hosts *HostService, perms *PermissionService, audits *Aud
 }
 
 type ExecShellRequest struct {
-	Caller           *MCPCallerIdentity
-	HostID           uint
-	HostName         string
-	Command          string
-	Workdir          string
-	TimeoutSec       int
+	Caller     *MCPCallerIdentity
+	HostID     uint
+	HostName   string
+	Command    string
+	Workdir    string
+	TimeoutSec int
 }
 
 type MCPCallerIdentity struct {
@@ -49,17 +49,17 @@ type MCPCallerIdentity struct {
 }
 
 type ExecShellResponse struct {
-	HostID      uint   `json:"host_id"`
-	HostName    string `json:"host_name"`
-	Command     string `json:"command"`
-	Workdir     string `json:"workdir"`
-	Stdout      string `json:"stdout"`
-	Stderr      string `json:"stderr"`
-	ExitCode    int    `json:"exit_code"`
-	DurationMS  int64  `json:"duration_ms"`
-	RiskLevel   string `json:"risk_level"`
-	Truncated   bool   `json:"truncated"`
-	TimedOut    bool   `json:"timed_out"`
+	HostID     uint   `json:"host_id"`
+	HostName   string `json:"host_name"`
+	Command    string `json:"command"`
+	Workdir    string `json:"workdir"`
+	Stdout     string `json:"stdout"`
+	Stderr     string `json:"stderr"`
+	ExitCode   int    `json:"exit_code"`
+	DurationMS int64  `json:"duration_ms"`
+	RiskLevel  string `json:"risk_level"`
+	Truncated  bool   `json:"truncated"`
+	TimedOut   bool   `json:"timed_out"`
 }
 
 // ExecShell 在目标 Linux 主机上执行 Shell 命令，全程执行权限校验、安全审查与审计记录。

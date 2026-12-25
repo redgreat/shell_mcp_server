@@ -128,7 +128,7 @@ func (h *HostHandler) TestByID(c *gin.Context) {
 		return
 	}
 	h.ctx.recordSystemOp(c, "test_ssh_host", "ssh_host", &id, models.JSONMap{
-		"ok":        res.OK,
+		"ok":         res.OK,
 		"latency_ms": res.LatencyMS,
 	})
 	utils.Success(c, res)

@@ -13,11 +13,11 @@ import (
 )
 
 const (
-	CtxUserID     = "user_id"
-	CtxUsername   = "username"
-	CtxRoleCode   = "role_code"
-	CtxTokenJTI   = "token_jti"
-	CtxPermCodes  = "permission_codes"
+	CtxUserID    = "user_id"
+	CtxUsername  = "username"
+	CtxRoleCode  = "role_code"
+	CtxTokenJTI  = "token_jti"
+	CtxPermCodes = "permission_codes"
 )
 
 // AuthMiddleware 校验 Bearer JWT、会话吊销状态、账号启用状态与 TokenVersion。

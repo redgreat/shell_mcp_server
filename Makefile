@@ -1,4 +1,4 @@
-.PHONY: help web-install web-build build build-linux package-linux run test vet fmt lint tidy docker-build docker-up docker-down docker-logs release
+.PHONY: help web-install web-build build build-linux package-linux run dev test vet fmt lint tidy docker-build docker-up docker-down docker-logs release
 
 APP_NAME := shell_mcp_server
 VERSION ?= dev
@@ -29,8 +29,11 @@ else
 	bash script/build-linux.sh $(VERSION)
 endif
 
-run: ## 本地启动服务（需存在 configs/config.yaml 与 web/dist）
+run: ## 本地启动服务（需存在 configs/config.yaml 与可用 PostgreSQL）
 	go run ./cmd/server
+
+dev: ## 本地开发启动（自动拉起嵌入式 PostgreSQL，无需 Docker 与外部数据库）
+	go run ./cmd/devserver
 
 test: ## 运行 Go 单元测试
 	go test -v ./...

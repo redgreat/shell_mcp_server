@@ -21,9 +21,9 @@ func NewAuthService(db *gorm.DB) *AuthService {
 }
 
 type LoginResult struct {
-	Token       string          `json:"token"`
-	ExpiresAt   time.Time       `json:"expires_at"`
-	User        models.UserView `json:"user"`
+	Token     string          `json:"token"`
+	ExpiresAt time.Time       `json:"expires_at"`
+	User      models.UserView `json:"user"`
 }
 
 // Login 校验用户名密码，签发 JWT 并落库 user_sessions。

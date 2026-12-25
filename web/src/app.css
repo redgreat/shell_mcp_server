@@ -111,7 +111,9 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   color: #fff;
 }
 
-.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-sm { padding: 4px 8px; font-size: 12px; }
+/* 表格操作列的紧凑图标按钮，避免多按钮把表格撑出横向滚动 */
+.btn-icon { padding: 0; width: 28px; height: 28px; border-radius: 7px; flex: 0 0 auto; }
 
 /* Layout */
 .layout { display: flex; min-height: 100vh; }
@@ -278,7 +280,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td {
   text-align: left;
-  padding: 11px 12px;
+  padding: 9px 9px;
   border-bottom: 1px solid var(--border-soft);
   vertical-align: middle;
 }
@@ -290,7 +292,10 @@ th {
 }
 tr:hover td { background: rgba(79, 124, 255, 0.03); }
 .empty-cell { text-align: center; color: var(--text-muted); padding: 32px 12px; }
-.actions-cell { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.actions-cell { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+/* 表格内短内容列禁止折行，避免时间/状态/操作列被挤压成竖排 */
+.nowrap { white-space: nowrap; }
+td.actions-cell { white-space: nowrap; }
 
 /* Badges */
 .badge {
@@ -301,6 +306,7 @@ tr:hover td { background: rgba(79, 124, 255, 0.03); }
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 .badge-success { background: var(--success-soft); color: var(--success); }
 .badge-danger { background: var(--danger-soft); color: var(--danger); }
@@ -426,4 +432,5 @@ tr:hover td { background: rgba(79, 124, 255, 0.03); }
 .login-sub { color: var(--text-muted); font-size: 13px; margin-bottom: 22px; }
 
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+/* 双列卡片：空间不足时自动堆叠，避免表格被挤压 */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }

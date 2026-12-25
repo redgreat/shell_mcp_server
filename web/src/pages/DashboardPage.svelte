@@ -3,7 +3,7 @@
   import { Copy, KeyRound, Plus, Server, ShieldAlert } from "@lucide/svelte";
   import { request } from "../lib/api.js";
   import { appState } from "../lib/stores/app.svelte.js";
-  import { formatDateTime } from "../lib/format.js";
+  import { formatDateTimeShort } from "../lib/format.js";
   import StatusBadge from "../components/StatusBadge.svelte";
 
   let stats = $state(null);
@@ -107,10 +107,10 @@
           {:else}
             {#each stats.recent_audit_logs as item (item.id)}
               <tr>
-                <td class="mono">{formatDateTime(item.created_at)}</td>
-                <td>{item.host_name || "-"}</td>
-                <td class="mono">{item.tool_name}</td>
-                <td>
+                <td class="mono nowrap">{formatDateTimeShort(item.created_at)}</td>
+                <td class="nowrap">{item.host_name || "-"}</td>
+                <td class="mono nowrap">{item.tool_name}</td>
+                <td class="nowrap">
                   <StatusBadge
                     label={item.status}
                     tone={item.status === "success" ? "success" : item.status === "blocked" ? "warning" : "danger"}

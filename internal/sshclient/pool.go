@@ -14,10 +14,10 @@ type pooledConn struct {
 
 // Pool 维护按 hostID 索引的 SSH 空闲连接池，减少高频 MCP 工具调用的握手开销。
 type Pool struct {
-	mu       sync.Mutex
-	conns    map[uint]*pooledConn
-	idleTTL  time.Duration
-	stopCh   chan struct{}
+	mu      sync.Mutex
+	conns   map[uint]*pooledConn
+	idleTTL time.Duration
+	stopCh  chan struct{}
 }
 
 // NewPool 创建 SSH 连接池并启动空闲连接回收协程。

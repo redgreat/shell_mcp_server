@@ -1,9 +1,9 @@
 <script>
   import { onMount } from "svelte";
-  import { Copy, Globe, Plus, RefreshCw } from "@lucide/svelte";
+  import { Copy, Globe, Pause, Play, Plus, RefreshCw, Trash2 } from "@lucide/svelte";
   import { request } from "../lib/api.js";
   import { appState } from "../lib/stores/app.svelte.js";
-  import { formatDateTime } from "../lib/format.js";
+  import { formatDateTimeShort } from "../lib/format.js";
   import Modal from "../components/Modal.svelte";
   import Pagination from "../components/Pagination.svelte";
   import StatusBadge from "../components/StatusBadge.svelte";
@@ -173,48 +173,50 @@
     <table>
       <thead>
         <tr>
-          <th>名称与说明</th>
-          <th>密钥前缀</th>
-          <th>归属账号</th>
-          <th>授权主机数</th>
+          <th>名称 / 前缀</th>
+          <th>归属 / 主机</th>
           <th>IP 白名单</th>
           <th>风险拦截</th>
           <th>状态</th>
-          <th>最后使用</th>
           <th>操作</th>
         </tr>
       </thead>
       <tbody>
         {#if !items.length}
-          <tr><td colspan="9" class="empty-cell">暂无 MCP 访问密钥</td></tr>
+          <tr><td colspan="6" class="empty-cell">暂无 MCP 访问密钥</td></tr>
         {:else}
           {#each items as row (row.id)}
             <tr>
               <td>
-                <div style="font-weight:600;">{row.name}</div>
-                {#if row.description}<div class="form-hint">{row.description}</div>{/if}
+                <div style="font-weight:600; white-space:nowrap;">{row.name}</div>
+                <div class="form-hint mono">{row.key_prefix}</div>
               </td>
-              <td class="mono">{row.key_prefix}</td>
-              <td>{row.owner_username || "-"}</td>
-              <td>{row.host_count}</td>
-              <td>
-                <button type="button" class="btn-ghost btn-sm" onclick={() => openWhitelists(row)}>
-                  <Globe size={13} /> {row.ip_rule_count > 0 ? `${row.ip_rule_count} 条` : "全部放行"}
+              <td class="nowrap">
+                <div>{row.owner_username || "-"}</div>
+                <div class="form-hint">授权 {row.host_count} 台</div>
+              </td>
+              <td class="nowrap">
+                <button type="button" class="btn-ghost btn-sm" title="配置 IP 白名单" onclick={() => openWhitelists(row)}>
+                  <Globe size={13} /> {row.ip_rule_count > 0 ? `${row.ip_rule_count} 条` : "全部"}
                 </button>
               </td>
-              <td><StatusBadge label={row.risk_check_enabled ? "已开启" : "已关闭"} tone={row.risk_check_enabled ? "success" : "warning"} /></td>
-              <td><StatusBadge label={row.status === 1 ? "启用" : "禁用"} tone={row.status === 1 ? "success" : "danger"} /></td>
-              <td class="mono">{formatDateTime(row.last_used_at)}</td>
-              <td>
-                <div class="actions-cell">
-                  {#if appState.hasPermission("key:write")}
-                    <button type="button" class="btn-ghost btn-sm" onclick={() => toggleStatus(row)}>
-                      {row.status === 1 ? "禁用" : "启用"}
-                    </button>
-                    <button type="button" class="btn-ghost btn-sm" onclick={() => rotateKey(row)}>轮换</button>
-                    <button type="button" class="btn-danger btn-sm" onclick={() => removeKey(row)}>删除</button>
-                  {/if}
-                </div>
+              <td class="nowrap"><StatusBadge label={row.risk_check_enabled ? "已开启" : "已关闭"} tone={row.risk_check_enabled ? "success" : "warning"} /></td>
+              <td class="nowrap">
+                <StatusBadge label={row.status === 1 ? "启用" : "禁用"} tone={row.status === 1 ? "success" : "danger"} />
+                <div class="form-hint mono">{formatDateTimeShort(row.last_used_at)}</div>
+              </td>
+              <td class="actions-cell">
+                {#if appState.hasPermission("key:write")}
+                  <button type="button" class="btn-ghost btn-icon" title={row.status === 1 ? "禁用" : "启用"} onclick={() => toggleStatus(row)}>
+                    {#if row.status === 1}<Pause size={14} />{:else}<Play size={14} />{/if}
+                  </button>
+                  <button type="button" class="btn-ghost btn-icon" title="轮换密钥" onclick={() => rotateKey(row)}>
+                    <RefreshCw size={14} />
+                  </button>
+                  <button type="button" class="btn-danger btn-icon" title="删除" onclick={() => removeKey(row)}>
+                    <Trash2 size={14} />
+                  </button>
+                {/if}
               </td>
             </tr>
           {/each}

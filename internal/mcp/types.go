@@ -3,9 +3,9 @@ package mcp
 import "encoding/json"
 
 const (
-	LatestProtocolVersion = "2025-06-18"
+	LatestProtocolVersion  = "2025-06-18"
 	DefaultProtocolVersion = "2024-11-05"
-	ServerName            = "shell-mcp-server"
+	ServerName             = "shell-mcp-server"
 )
 
 // CallerContext 经认证后的 MCP 调用方上下文。

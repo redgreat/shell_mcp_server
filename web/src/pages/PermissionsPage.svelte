@@ -1,6 +1,6 @@
 <script>
   import { onMount } from "svelte";
-  import { Plus } from "@lucide/svelte";
+  import { Plus, Trash2 } from "@lucide/svelte";
   import { request } from "../lib/api.js";
   import { appState } from "../lib/stores/app.svelte.js";
   import { PERM_LEVEL_LABELS } from "../lib/format.js";
@@ -175,39 +175,39 @@
           <tr>
             <th>访问密钥</th>
             <th>目标主机</th>
-            <th>权限档位</th>
-            <th>细粒度开关</th>
-            <th>允许目录 / 命令白名单</th>
-            <th>最大超时</th>
+            <th>权限档位 / 超时</th>
+            <th>能力开关</th>
+            <th>范围限制</th>
             <th>操作</th>
           </tr>
         </thead>
         <tbody>
           {#if !grants.length}
-            <tr><td colspan="7" class="empty-cell">暂无主机授权记录</td></tr>
+            <tr><td colspan="6" class="empty-cell">暂无主机授权记录</td></tr>
           {:else}
             {#each grants as row (row.id)}
               <tr>
                 <td>
-                  <div style="font-weight:600;">{row.access_key_name}</div>
+                  <div style="font-weight:600; white-space:nowrap;">{row.access_key_name}</div>
                   <div class="form-hint mono">{row.key_prefix}</div>
                 </td>
                 <td>
-                  <div style="font-weight:600;">{row.host_name}</div>
+                  <div style="font-weight:600; white-space:nowrap;">{row.host_name}</div>
                   <div class="form-hint mono">{row.host_addr}</div>
                 </td>
-                <td>
+                <td class="nowrap">
                   <StatusBadge
                     label={PERM_LEVEL_LABELS[row.permission_level] || row.permission_level}
                     tone={row.permission_level === "full_exec" ? "warning" : row.permission_level === "restricted_exec" ? "info" : "success"}
                   />
+                  <div class="form-hint">{row.max_timeout_sec}s</div>
                 </td>
                 <td>
                   <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                    {#if row.allow_exec}<span class="badge badge-info">执行命令</span>{/if}
+                    {#if row.allow_exec}<span class="badge badge-info">执行</span>{/if}
                     {#if row.allow_sftp_read}<span class="badge badge-muted">SFTP读</span>{/if}
                     {#if row.allow_sftp_write}<span class="badge badge-warning">SFTP写</span>{/if}
-                    {#if row.allow_dangerous}<span class="badge badge-danger">放行高危</span>{/if}
+                    {#if row.allow_dangerous}<span class="badge badge-danger">高危</span>{/if}
                   </div>
                 </td>
                 <td class="mono" style="font-size:12px;">
@@ -215,10 +215,11 @@
                   <br />
                   白名单: {row.command_allowlist?.length ? row.command_allowlist.join(", ") : "不限"}
                 </td>
-                <td>{row.max_timeout_sec}s</td>
-                <td>
+                <td class="actions-cell">
                   {#if appState.hasPermission("permission:write")}
-                    <button type="button" class="btn-danger btn-sm" onclick={() => removeGrant(row)}>撤销</button>
+                    <button type="button" class="btn-danger btn-icon" title="撤销授权" onclick={() => removeGrant(row)}>
+                      <Trash2 size={14} />
+                    </button>
                   {/if}
                 </td>
               </tr>

@@ -1,9 +1,9 @@
 <script>
   import { onMount } from "svelte";
-  import { Plus, RefreshCw } from "@lucide/svelte";
+  import { KeyRound, Pencil, Plus, RefreshCw, Trash2 } from "@lucide/svelte";
   import { request } from "../lib/api.js";
   import { appState } from "../lib/stores/app.svelte.js";
-  import { formatDateTime } from "../lib/format.js";
+  import { formatDateTimeShort } from "../lib/format.js";
   import Modal from "../components/Modal.svelte";
   import Pagination from "../components/Pagination.svelte";
   import StatusBadge from "../components/StatusBadge.svelte";
@@ -135,8 +135,7 @@
     <table>
       <thead>
         <tr>
-          <th>用户名</th>
-          <th>显示名称</th>
+          <th>用户 / 名称</th>
           <th>邮箱</th>
           <th>分配角色</th>
           <th>状态</th>
@@ -146,24 +145,30 @@
       </thead>
       <tbody>
         {#if !items.length}
-          <tr><td colspan="7" class="empty-cell">暂无账号数据</td></tr>
+          <tr><td colspan="6" class="empty-cell">暂无账号数据</td></tr>
         {:else}
           {#each items as row (row.id)}
             <tr>
-              <td class="mono" style="font-weight:600;">{row.username}</td>
-              <td>{row.display_name || "-"}</td>
-              <td>{row.email || "-"}</td>
-              <td><StatusBadge label={row.role_name || row.role_code} tone="info" /></td>
-              <td><StatusBadge label={row.status === 1 ? "启用" : "禁用"} tone={row.status === 1 ? "success" : "danger"} /></td>
-              <td class="mono">{formatDateTime(row.last_login_at)}</td>
               <td>
-                <div class="actions-cell">
-                  {#if appState.hasPermission("user:write")}
-                    <button type="button" class="btn-ghost btn-sm" onclick={() => openEdit(row)}>编辑/分配角色</button>
-                    <button type="button" class="btn-ghost btn-sm" onclick={() => { resetUserId = row.id; showResetModal = true; }}>重置密码</button>
-                    <button type="button" class="btn-danger btn-sm" onclick={() => deleteUser(row)}>删除</button>
-                  {/if}
-                </div>
+                <div class="mono" style="font-weight:600; white-space:nowrap;">{row.username}</div>
+                {#if row.display_name}<div class="form-hint">{row.display_name}</div>{/if}
+              </td>
+              <td>{row.email || "-"}</td>
+              <td class="nowrap"><StatusBadge label={row.role_name || row.role_code} tone="info" /></td>
+              <td class="nowrap"><StatusBadge label={row.status === 1 ? "启用" : "禁用"} tone={row.status === 1 ? "success" : "danger"} /></td>
+              <td class="mono nowrap">{formatDateTimeShort(row.last_login_at)}</td>
+              <td class="actions-cell">
+                {#if appState.hasPermission("user:write")}
+                  <button type="button" class="btn-ghost btn-icon" title="编辑 / 分配角色" onclick={() => openEdit(row)}>
+                    <Pencil size={14} />
+                  </button>
+                  <button type="button" class="btn-ghost btn-icon" title="重置密码" onclick={() => { resetUserId = row.id; showResetModal = true; }}>
+                    <KeyRound size={14} />
+                  </button>
+                  <button type="button" class="btn-danger btn-icon" title="删除" onclick={() => deleteUser(row)}>
+                    <Trash2 size={14} />
+                  </button>
+                {/if}
               </td>
             </tr>
           {/each}

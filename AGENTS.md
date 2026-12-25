@@ -39,6 +39,9 @@
 常用命令（Windows 推荐直接用 PowerShell 脚本或对应命令）：
 
 ```bash
+# 0. 零依赖本地开发（自动拉起嵌入式 PostgreSQL，无需 Docker 与外部数据库）
+go run ./cmd/devserver            # 或 bash script/dev.sh / .\script\dev.ps1
+
 # 1. 本地配置与启动（必须先有 configs/config.yaml 与可用 PostgreSQL）
 cp configs/config.yaml.sample configs/config.yaml   # Windows: Copy-Item configs\config.yaml.sample configs\config.yaml
 cd web && npm install && npm run build && cd ..
@@ -60,6 +63,8 @@ make docker-up
 
 配置文件默认读取 `configs/config.yaml`，支持通过 `CONFIG_PATH` 指定路径，或通过 `SHELL_MCP_` 前缀环境变量覆盖配置项。
 
+> `cmd/devserver` 是**仅用于本地调试**的入口：使用固定开发密钥 + 嵌入式 PostgreSQL（数据落在 `data/dev-pg/`，已 gitignore）。新增后端能力时请同时确认它在 `cmd/server`（生产入口）下同样成立；`internal/app` 是两者共用的唯一装配层，禁止在任一 `main` 里复制路由或服务装配逻辑。
+
 ---
 
 ## 4. 目录分层与改动定位地图
@@ -68,13 +73,15 @@ make docker-up
 
 ```text
 cmd/
-├── server/main.go          # 服务入口：配置加载、日志、PG迁移、路由注册、web/dist 托管、优雅退出
+├── server/main.go          # 生产服务入口：配置加载、内存限制、日志、信号处理，委托 internal/app 启动
+├── devserver/main.go       # 本地开发入口：嵌入式 PostgreSQL + 固定开发配置，委托 internal/app 启动
 └── admin-tool/main.go      # 运维 CLI：init-db / reset-password
 configs/
 └── config.yaml.sample      # 配置模板（新增配置项必须同步更新本文件与 internal/config/config.go）
 sql/
 └── init.sql                # PostgreSQL 完整基线 DDL 与默认 RBAC 数据
 internal/
+├── app/                    # ★ 唯一服务装配层：路由注册、依赖注入、web/dist 托管、优雅退出
 ├── config/                 # Viper 配置结构、默认值与校验、Version 注入变量
 ├── database/               # PostgreSQL GORM 连接池单例
 ├── models/                 # GORM 数据模型（每表显式 TableName()，敏感字段 json:"-"）
@@ -94,7 +101,7 @@ web/
 │   ├── components/         # 复用 UI 组件（Sidebar/Topbar/Modal/Toast/Pagination/StatusBadge 等）
 │   └── pages/              # 业务页面（Dashboard/Hosts/Users/Roles/AccessKeys/Permissions/Audit/AI/Login）
 doc/                        # 架构说明、前后端开发规范、打包发布规范
-script/                     # start / build-linux / install-linux / dockerbuild / redeploy / release / test-api
+script/                     # dev / start / build-linux / install-linux / dockerbuild / redeploy / release / test-api
 deploy/                     # Linux systemd 服务单元模板
 caddy/                      # Caddy 反代配置模板（适配 MCP SSE 与 Streamable HTTP）
 ```

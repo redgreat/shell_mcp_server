@@ -1,9 +1,9 @@
 <script>
   import { onMount } from "svelte";
-  import { RefreshCw } from "@lucide/svelte";
+  import { Eye, RefreshCw } from "@lucide/svelte";
   import { request } from "../lib/api.js";
   import { appState } from "../lib/stores/app.svelte.js";
-  import { formatDateTime, formatDuration, RISK_LEVEL_LABELS, STATUS_LABELS } from "../lib/format.js";
+  import { formatDateTimeShort, formatDuration, RISK_LEVEL_LABELS, STATUS_LABELS } from "../lib/format.js";
   import Modal from "../components/Modal.svelte";
   import Pagination from "../components/Pagination.svelte";
   import StatusBadge from "../components/StatusBadge.svelte";
@@ -88,36 +88,42 @@
         <thead>
           <tr>
             <th>时间</th>
-            <th>来源 IP / 密钥</th>
+            <th>来源</th>
             <th>目标主机</th>
-            <th>工具</th>
-            <th>命令</th>
-            <th>风险</th>
+            <th>工具 / 命令</th>
             <th>状态</th>
-            <th>耗时</th>
-            <th>详情</th>
+            <th>耗时 / 详情</th>
           </tr>
         </thead>
         <tbody>
           {#if !execLogs.length}
-            <tr><td colspan="9" class="empty-cell">暂无执行审计日志</td></tr>
+            <tr><td colspan="6" class="empty-cell">暂无执行审计日志</td></tr>
           {:else}
             {#each execLogs as row (row.id)}
               <tr>
-                <td class="mono">{formatDateTime(row.created_at)}</td>
-                <td class="mono">{row.client_ip} / {row.key_prefix || "-"}</td>
-                <td>{row.host_name || "-"}</td>
-                <td class="mono">{row.tool_name}</td>
-                <td class="mono" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{row.command || "-"}</td>
-                <td><StatusBadge label={RISK_LEVEL_LABELS[row.risk_level] || row.risk_level} tone={row.risk_level === "critical" || row.risk_level === "high" ? "danger" : "muted"} /></td>
+                <td class="mono nowrap">{formatDateTimeShort(row.created_at)}</td>
+                <td class="nowrap">
+                  <div class="mono">{row.client_ip}</div>
+                  <div class="form-hint mono">{row.key_prefix || "-"}</div>
+                </td>
+                <td class="nowrap">{row.host_name || "-"}</td>
                 <td>
+                  <div class="mono" style="white-space:nowrap;">{row.tool_name}</div>
+                  <div class="form-hint mono" style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{row.command || "-"}</div>
+                </td>
+                <td class="nowrap">
                   <StatusBadge
                     label={STATUS_LABELS[row.status] || row.status}
                     tone={row.status === "success" ? "success" : row.status === "blocked" ? "warning" : "danger"}
                   />
+                  <div class="form-hint">{RISK_LEVEL_LABELS[row.risk_level] || row.risk_level}</div>
                 </td>
-                <td class="mono">{formatDuration(row.duration_ms)}</td>
-                <td><button type="button" class="btn-ghost btn-sm" onclick={() => (detailLog = row)}>查看</button></td>
+                <td class="actions-cell">
+                  <span class="mono nowrap">{formatDuration(row.duration_ms)}</span>
+                  <button type="button" class="btn-ghost btn-icon" title="查看详情" onclick={() => (detailLog = row)}>
+                    <Eye size={14} />
+                  </button>
+                </td>
               </tr>
             {/each}
           {/if}
@@ -146,12 +152,12 @@
           {:else}
             {#each sysLogs as row (row.id)}
               <tr>
-                <td class="mono">{formatDateTime(row.created_at)}</td>
-                <td class="mono">{row.username}</td>
-                <td class="mono">{row.operation}</td>
-                <td><span class="badge badge-muted">{row.resource_type}</span></td>
-                <td class="mono">{row.resource_id ?? "-"}</td>
-                <td class="mono">{row.client_ip}</td>
+                <td class="mono nowrap">{formatDateTimeShort(row.created_at)}</td>
+                <td class="mono nowrap">{row.username}</td>
+                <td class="mono nowrap">{row.operation}</td>
+                <td class="nowrap"><span class="badge badge-muted">{row.resource_type}</span></td>
+                <td class="mono nowrap">{row.resource_id ?? "-"}</td>
+                <td class="mono nowrap">{row.client_ip}</td>
               </tr>
             {/each}
           {/if}

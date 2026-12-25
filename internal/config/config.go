@@ -59,19 +59,19 @@ type MCPConfig struct {
 }
 
 type SSHConfig struct {
-	ConnectTimeoutSeconds    int  `mapstructure:"connect_timeout_seconds"`
-	DefaultExecTimeoutSecs   int  `mapstructure:"default_exec_timeout_seconds"`
-	MaxExecTimeoutSecs       int  `mapstructure:"max_exec_timeout_seconds"`
-	MaxOutputBytes           int  `mapstructure:"max_output_bytes"`
-	PoolIdleSeconds          int  `mapstructure:"pool_idle_seconds"`
-	StrictHostKeyChecking    bool `mapstructure:"strict_host_key_checking"`
+	ConnectTimeoutSeconds  int  `mapstructure:"connect_timeout_seconds"`
+	DefaultExecTimeoutSecs int  `mapstructure:"default_exec_timeout_seconds"`
+	MaxExecTimeoutSecs     int  `mapstructure:"max_exec_timeout_seconds"`
+	MaxOutputBytes         int  `mapstructure:"max_output_bytes"`
+	PoolIdleSeconds        int  `mapstructure:"pool_idle_seconds"`
+	StrictHostKeyChecking  bool `mapstructure:"strict_host_key_checking"`
 }
 
 type LogConfig struct {
-	Level          string `mapstructure:"level"`
-	OutputPath     string `mapstructure:"output_path"`
-	AuditToDB      bool   `mapstructure:"audit_to_database"`
-	AuditToFile    bool   `mapstructure:"audit_to_file"`
+	Level       string `mapstructure:"level"`
+	OutputPath  string `mapstructure:"output_path"`
+	AuditToDB   bool   `mapstructure:"audit_to_database"`
+	AuditToFile bool   `mapstructure:"audit_to_file"`
 }
 
 type AIConfig struct {

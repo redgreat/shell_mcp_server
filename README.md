@@ -40,10 +40,33 @@
 - `configs/config.yaml.sample` — 配置文件示例（复制为 `configs/config.yaml` 后使用）
 - `sql/init.sql` — PostgreSQL 基线建表与默认 RBAC 初始化脚本
 - `script/` — 本地启动、Linux 打包、一键安装、Docker 启停与发版脚本
+- `cmd/devserver` — 本地开发入口（嵌入式 PostgreSQL，无需 Docker 与外部数据库）
 
 ---
 
 ## 快速开始
+
+### 0. 零依赖本地体验（推荐先跑这个）
+
+不需要 Docker、不需要安装 PostgreSQL，一条命令即可跑起完整服务（管理台 + MCP 接口）。首次运行会自动下载约 22MB 的 PostgreSQL 二进制并缓存在 `data/dev-pg/`，之后秒级启动。
+
+```bash
+# Linux / macOS
+bash script/dev.sh
+
+# Windows PowerShell
+.\script\dev.ps1
+```
+
+或直接：
+
+```bash
+go run ./cmd/devserver
+```
+
+启动后访问 `http://127.0.0.1:8080`，默认管理员 `admin / admin123`。该模式仅用于本地开发调试，使用固定的开发密钥与嵌入式数据库，**不可用于生产**。
+
+可选环境变量：`DEV_HTTP_PORT`（默认 8080）、`DEV_PG_PORT`（默认 55432）、`DEV_PG_MIRROR`（PostgreSQL 二进制下载源，默认阿里云 Maven 镜像）。
 
 ### 1. 准备 PostgreSQL 与配置文件
 

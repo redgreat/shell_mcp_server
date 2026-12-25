@@ -44,17 +44,17 @@ func (s StringList) Value() (driver.Value, error) {
 
 // User 后台管理账号。
 type User struct {
-	ID           uint           `gorm:"primarykey" json:"id"`
-	Username     string         `gorm:"size:64;uniqueIndex:uk_users_username;not null" json:"username"`
-	PasswordHash string         `gorm:"size:255;not null" json:"-"`
-	DisplayName  string         `gorm:"size:128;not null;default:''" json:"display_name"`
-	Email        string         `gorm:"size:128;not null;default:''" json:"email"`
-	RoleCode     string         `gorm:"size:32;index;not null;default:'user'" json:"role_code"`
-	Status       int16          `gorm:"not null;default:1;index" json:"status"` // 1=启用, 0=禁用
-	TokenVersion int            `gorm:"not null;default:1" json:"-"`
-	LastLoginAt  *time.Time     `json:"last_login_at,omitempty"`
-	CreatedAt    time.Time      `json:"created_at"`
-	UpdatedAt    time.Time      `json:"updated_at"`
+	ID           uint          `gorm:"primarykey" json:"id"`
+	Username     string        `gorm:"size:64;uniqueIndex:uk_users_username;not null" json:"username"`
+	PasswordHash string        `gorm:"size:255;not null" json:"-"`
+	DisplayName  string        `gorm:"size:128;not null;default:''" json:"display_name"`
+	Email        string        `gorm:"size:128;not null;default:''" json:"email"`
+	RoleCode     string        `gorm:"size:32;index;not null;default:'user'" json:"role_code"`
+	Status       int16         `gorm:"not null;default:1;index" json:"status"` // 1=启用, 0=禁用
+	TokenVersion int           `gorm:"not null;default:1" json:"-"`
+	LastLoginAt  *time.Time    `json:"last_login_at,omitempty"`
+	CreatedAt    time.Time     `json:"created_at"`
+	UpdatedAt    time.Time     `json:"updated_at"`
 	DeletedAt    gormDeletedAt `gorm:"index" json:"-"`
 }
 

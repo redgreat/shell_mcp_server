@@ -62,10 +62,10 @@ func (s *RBACService) ListPermissions() ([]models.Permission, error) {
 }
 
 type SaveRoleInput struct {
-	Code          string   `json:"code" binding:"required"`
-	Name          string   `json:"name" binding:"required"`
-	Description   string   `json:"description"`
-	PermissionIDs []uint   `json:"permission_ids"`
+	Code            string   `json:"code" binding:"required"`
+	Name            string   `json:"name" binding:"required"`
+	Description     string   `json:"description"`
+	PermissionIDs   []uint   `json:"permission_ids"`
 	PermissionCodes []string `json:"permission_codes"`
 }
 

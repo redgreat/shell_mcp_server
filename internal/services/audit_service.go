@@ -135,15 +135,15 @@ func (s *AuditService) ListSystemLogs(f SystemLogFilter) ([]models.SystemLog, in
 
 // DashboardStats 总览仪表盘统计数据。
 type DashboardStats struct {
-	HostTotal          int64            `json:"host_total"`
-	HostActive         int64            `json:"host_active"`
-	AccessKeyTotal     int64            `json:"access_key_total"`
-	AccessKeyActive    int64            `json:"access_key_active"`
-	UserTotal          int64            `json:"user_total"`
-	Exec24hTotal       int64            `json:"exec_24h_total"`
-	Exec24hFailed      int64            `json:"exec_24h_failed"`
-	Exec24hBlocked     int64            `json:"exec_24h_blocked"`
-	RecentAuditLogs    []models.AuditLog `json:"recent_audit_logs"`
+	HostTotal       int64             `json:"host_total"`
+	HostActive      int64             `json:"host_active"`
+	AccessKeyTotal  int64             `json:"access_key_total"`
+	AccessKeyActive int64             `json:"access_key_active"`
+	UserTotal       int64             `json:"user_total"`
+	Exec24hTotal    int64             `json:"exec_24h_total"`
+	Exec24hFailed   int64             `json:"exec_24h_failed"`
+	Exec24hBlocked  int64             `json:"exec_24h_blocked"`
+	RecentAuditLogs []models.AuditLog `json:"recent_audit_logs"`
 }
 
 func (s *AuditService) GetDashboardStats() (*DashboardStats, error) {

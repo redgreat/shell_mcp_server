@@ -20,11 +20,11 @@ import (
 
 // Server 统一承载 MCP Streamable HTTP、SSE 与简化 HTTP 三套入口。
 type Server struct {
-	cfg        config.MCPConfig
-	authSvc    *services.AccessKeyService
-	permSvc    *services.PermissionService
-	registry   *ToolRegistry
-	sessions   *SessionManager
+	cfg      config.MCPConfig
+	authSvc  *services.AccessKeyService
+	permSvc  *services.PermissionService
+	registry *ToolRegistry
+	sessions *SessionManager
 }
 
 func NewServer(

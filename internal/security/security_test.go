@@ -35,7 +35,7 @@ func TestExtractClientIP(t *testing.T) {
 func TestAssessCommand(t *testing.T) {
 	roPerm := &models.HostPermission{
 		PermissionLevel: models.PermLevelReadOnly,
-		AllowExec:      false,
+		AllowExec:       false,
 	}
 
 	res := AssessCommand("uname -a", roPerm, nil, true)
@@ -50,8 +50,8 @@ func TestAssessCommand(t *testing.T) {
 
 	fullPerm := &models.HostPermission{
 		PermissionLevel: models.PermLevelFullExec,
-		AllowExec:      true,
-		AllowDangerous: false,
+		AllowExec:       true,
+		AllowDangerous:  false,
 	}
 	res = AssessCommand("rm -rf /", fullPerm, nil, true)
 	if res.Allowed || res.RiskLevel != "critical" {
@@ -60,7 +60,7 @@ func TestAssessCommand(t *testing.T) {
 
 	restricted := &models.HostPermission{
 		PermissionLevel:  models.PermLevelRestrictedExec,
-		AllowExec:       true,
+		AllowExec:        true,
 		CommandAllowlist: models.StringList{"systemctl status", "docker ps"},
 	}
 	if r := AssessCommand("systemctl status nginx", restricted, nil, true); !r.Allowed {

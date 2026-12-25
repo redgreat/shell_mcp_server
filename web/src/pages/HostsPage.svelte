@@ -1,9 +1,9 @@
 <script>
   import { onMount } from "svelte";
-  import { Plus, RefreshCw, Wifi } from "@lucide/svelte";
+  import { Pencil, Plus, RefreshCw, Trash2, Wifi } from "@lucide/svelte";
   import { request } from "../lib/api.js";
   import { appState } from "../lib/stores/app.svelte.js";
-  import { formatDateTime } from "../lib/format.js";
+  import { formatDateTimeShort } from "../lib/format.js";
   import Modal from "../components/Modal.svelte";
   import Pagination from "../components/Pagination.svelte";
   import StatusBadge from "../components/StatusBadge.svelte";
@@ -148,11 +148,9 @@
     <table>
       <thead>
         <tr>
-          <th>主机名称</th>
-          <th>地址与端口</th>
-          <th>SSH 用户</th>
-          <th>认证方式</th>
-          <th>分组</th>
+          <th>主机 / 分组</th>
+          <th>地址 / 端口</th>
+          <th>用户 / 认证</th>
           <th>状态</th>
           <th>更新时间</th>
           <th>操作</th>
@@ -160,32 +158,38 @@
       </thead>
       <tbody>
         {#if loading && !items.length}
-          <tr><td colspan="8" class="empty-cell">加载中...</td></tr>
+          <tr><td colspan="6" class="empty-cell">加载中...</td></tr>
         {:else if !items.length}
-          <tr><td colspan="8" class="empty-cell">暂无目标主机，请点击右上角新增</td></tr>
+          <tr><td colspan="6" class="empty-cell">暂无目标主机，请点击右上角新增</td></tr>
         {:else}
           {#each items as row (row.id)}
             <tr>
               <td>
-                <div style="font-weight:600;">{row.name}</div>
+                <div style="font-weight:600; white-space:nowrap;">
+                  {row.name}
+                  <span class="badge badge-muted" style="margin-left:4px;">{row.group_name || "default"}</span>
+                </div>
                 {#if row.description}<div class="form-hint">{row.description}</div>{/if}
               </td>
-              <td class="mono">{row.host}:{row.port}</td>
-              <td class="mono">{row.username}</td>
-              <td><StatusBadge label={row.auth_type === "private_key" ? "SSH 私钥" : "密码"} tone="info" /></td>
-              <td><span class="badge badge-muted">{row.group_name || "default"}</span></td>
-              <td><StatusBadge label={row.status === 1 ? "启用" : "停用"} tone={row.status === 1 ? "success" : "danger"} /></td>
-              <td class="mono">{formatDateTime(row.updated_at)}</td>
-              <td>
-                <div class="actions-cell">
-                  {#if appState.hasPermission("host:write")}
-                    <button type="button" class="btn-ghost btn-sm" disabled={testingId === row.id} onclick={() => testHostByID(row)}>
-                      <Wifi size={13} /> {testingId === row.id ? "测试中" : "测试"}
-                    </button>
-                    <button type="button" class="btn-ghost btn-sm" onclick={() => openEdit(row)}>编辑</button>
-                    <button type="button" class="btn-danger btn-sm" onclick={() => removeHost(row)}>删除</button>
-                  {/if}
-                </div>
+              <td class="mono nowrap">{row.host}:{row.port}</td>
+              <td class="nowrap">
+                <span class="mono">{row.username}</span>
+                <span class="badge badge-muted" style="margin-left:4px;">{row.auth_type === "private_key" ? "私钥" : "密码"}</span>
+              </td>
+              <td class="nowrap"><StatusBadge label={row.status === 1 ? "启用" : "停用"} tone={row.status === 1 ? "success" : "danger"} /></td>
+              <td class="mono nowrap">{formatDateTimeShort(row.updated_at)}</td>
+              <td class="actions-cell">
+                {#if appState.hasPermission("host:write")}
+                  <button type="button" class="btn-ghost btn-icon" title="测试连通性" disabled={testingId === row.id} onclick={() => testHostByID(row)}>
+                    <Wifi size={14} />
+                  </button>
+                  <button type="button" class="btn-ghost btn-icon" title="编辑" onclick={() => openEdit(row)}>
+                    <Pencil size={14} />
+                  </button>
+                  <button type="button" class="btn-danger btn-icon" title="删除" onclick={() => removeHost(row)}>
+                    <Trash2 size={14} />
+                  </button>
+                {/if}
               </td>
             </tr>
           {/each}
